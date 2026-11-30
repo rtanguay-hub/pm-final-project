@@ -17,7 +17,7 @@ Scoring rule: Value 4–5 = high, Effort 1–2 = low. High value + low effort = 
 | A4a | Mood-Based Entry Point (v1) | 5 | 3 | Major Project | 70 Core | Now | Goes straight at the moment of misery: no way to filter a "loud and new" home screen by mood (UXR-09); 6 moods filtering the existing rail fits one sprint and tests the +5 pt Month 1 retention bet. |
 | A4 | Mood-Based Entry Point (full rollout) | 5 | 5 | Major Project | 70 Core | Next | Takes mood beyond the home rail to search and "Because you watched", so "slow quiet French drama" stops returning *Fast & Furious* (UXR-07, UXR-02); too big for one sprint. |
 | A2 | "Why You'll Love This" Label | 4 | 2 | Quick Win | 70 Core | Now | Cuts the 20-minute decision paralysis that ends in no play (UXR-01) by telling the Seeker why a title fits; one line on existing cards, no change to Power User flows. |
-| A5 | Personalized Spotlight Queue | 4 | 4 | Major Project | 70 Core | Next | Extends Spotlight (63% → 79% retention already) into a per-taste list; needs the mood signals A4a collects first, and must hold Spotlight engagement ≥ 18%. |
+| A5 | Personalized Spotlight Queue | 4 | 4 | Major Project | 70 Core | Later | Extends Spotlight (63% → 79% retention already) into a per-taste list, but depends on mood signals A4a hasn't collected yet; parked until A4a data exists, and must hold Spotlight engagement ≥ 18%. |
 | A7 | Curator Profiles | 4 | 4 | Major Project | 10 Explore | Later | Unproven bet that human taste translates feelings into titles better than the algorithm; could also deepen Power User sessions, but needs editorial staffing we don't have this quarter. |
 | A6 | Spotlight Digest Email | 3 | 2 | Fill-In | 20 Adjacent | Later | Weekly email lives outside the in-app moment where the Seeker gives up; better once A4a/A5 give us mood-matched picks to send. |
 | A1 | Spotlight Curated Rail | 3 | 1 | Fill-In | 70 Core | Cut | Spotlight already gives Power Users curated content, so a second hand-picked rail adds little and does nothing for the Seeker turning a mood into a title. |
@@ -40,13 +40,13 @@ _Sized to this cycle: 1 major project (first shippable version) + 1 quick win, b
 _Next 1–2 cycles. Scoping started; one line each._
 
 - **A4 · Mood-Based Entry Point (full rollout):** extend mood to search ("slow quiet French drama") and the "Because you watched" row, and roll out to 100% if A4a clears the 30-day guardrail checkpoint.
-- **A5 · Personalized Spotlight Queue:** a "Your Spotlight" list per taste profile, seeded with A4a mood picks; ship only if Spotlight engagement holds ≥ 18%.
 
 ### Later
 
 _10% explore bets plus the rest of the backlog. Fill-Ins are distractions this quarter._
 
 - **A7 · Curator Profiles (10 Explore):** Seekers who follow a curator find a mood-matched title faster than with the algorithm alone. _Request from: Editorial team, backed by Power User feedback on curated content._
+- **A5 · Personalized Spotlight Queue:** new Seekers land on a "Your Spotlight" list built from their A4a mood picks, lifting Month 1 retention while Spotlight engagement holds ≥ 18%. _Request from: Personalization / data science team, as a follow-on to Spotlight._
 - **A6 · Spotlight Digest Email:** lapsed new subscribers come back in Month 1 through 3 mood-matched picks a week. _Request from: Lifecycle / CRM marketing._
 
 ### Cut List
