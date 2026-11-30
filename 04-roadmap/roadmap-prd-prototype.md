@@ -19,9 +19,9 @@ Scoring rule: Value 4–5 = high, Effort 1–2 = low. High value + low effort = 
 | A2 | "Why You'll Love This" Label | 4 | 2 | Quick Win | 70 Core | Now | Cuts the 20-minute decision paralysis that ends in no play (UXR-01) by telling the Seeker why a title fits; one line on existing cards, no change to Power User flows. |
 | A5 | Personalized Spotlight Queue | 4 | 4 | Major Project | 70 Core | Next | Extends Spotlight (63% → 79% retention already) into a per-taste list; needs the mood signals A4a collects first, and must hold Spotlight engagement ≥ 18%. |
 | A7 | Curator Profiles | 4 | 4 | Major Project | 10 Explore | Later | Unproven bet that human taste translates feelings into titles better than the algorithm; could also deepen Power User sessions, but needs editorial staffing we don't have this quarter. |
-| A1 | Spotlight Curated Rail | 3 | 1 | Fill-In | 70 Core | Later | Protects the curated content Power Users rely on (guardrail), but a hand-picked rail doesn't help the Seeker turn a mood into a title. |
-| A3 | Hidden Gem Badge | 2 | 1 | Fill-In | 70 Core | Later | Cheap, but a quality badge doesn't answer "what fits my mood tonight" and adds noise to an already loud home screen. |
 | A6 | Spotlight Digest Email | 3 | 2 | Fill-In | 20 Adjacent | Later | Weekly email lives outside the in-app moment where the Seeker gives up; better once A4a/A5 give us mood-matched picks to send. |
+| A1 | Spotlight Curated Rail | 3 | 1 | Fill-In | 70 Core | Cut | Spotlight already gives Power Users curated content, so a second hand-picked rail adds little and does nothing for the Seeker turning a mood into a title. |
+| A3 | Hidden Gem Badge | 2 | 1 | Fill-In | 70 Core | Cut | A quality badge doesn't answer "what fits my mood tonight" and adds noise to a home screen Seekers already call "loud and new" (UXR-09). |
 | A9 | Advanced Filter Engine | 3 | 3 | Time Sinker | 70 Core | Cut | Decade/language/runtime filters are a Power User tool; the Seeker knows a feeling, not attributes, and A4 covers the filtering infrastructure. |
 | A10 | Offline Download | 2 | 4 | Time Sinker | 20 Adjacent | Cut | Solves connectivity, not discovery; no link to Month 1 retention for Seekers who never find a title to download. |
 | A8 | Watch Party (Spotlight) | 2 | 5 | Time Sinker | 10 Explore | Cut | Sync playback + chat is the heaviest build on the list and solves social viewing, not "what do I feel like watching". |
@@ -47,9 +47,7 @@ _Next 1–2 cycles. Scoping started; one line each._
 _10% explore bets plus the rest of the backlog. Fill-Ins are distractions this quarter._
 
 - **A7 · Curator Profiles (10 Explore):** Seekers who follow a curator find a mood-matched title faster than with the algorithm alone. _Request from: Editorial team, backed by Power User feedback on curated content._
-- **A1 · Spotlight Curated Rail:** Power Users keep a hand-picked rail that holds their sessions at or above 4.8× while mood discovery grows. _Request from: Editorial / content programming team._
 - **A6 · Spotlight Digest Email:** lapsed new subscribers come back in Month 1 through 3 mood-matched picks a week. _Request from: Lifecycle / CRM marketing._
-- **A3 · Hidden Gem Badge:** high-quality, low-view titles in the licensed catalog get discovered. _Request from: Content acquisition team._
 
 ### Cut List
 
@@ -57,6 +55,8 @@ _10% explore bets plus the rest of the backlog. Fill-Ins are distractions this q
 |---|---|---|
 | A9 | Advanced Filter Engine | Time Sinker. Attribute filters (decade, language, runtime) serve Power Users who already know what they want; the Seeker knows a feeling. A4 builds the filtering infrastructure we actually need. |
 | A10 | Offline Download | Time Sinker. Solves connectivity, not discovery, and needs DRM/licensing work with no path to Month 1 retention. |
+| A1 | Spotlight Curated Rail | Fill-In, but a no this quarter. Spotlight already covers curated content for Power Users, so the guardrail is protected without it, and it doesn't help Seekers go from a mood to a title. Revisit only if Power User sessions drop toward 4.6×. |
+| A3 | Hidden Gem Badge | Fill-In, but a no this quarter. Doesn't answer "what fits my mood tonight" and adds another badge to a home screen Seekers already find "loud and new" (UXR-09). |
 | A8 | Watch Party (Spotlight) | Time Sinker. Heaviest build on the list (sync playback + chat), would take the whole team for the cycle, and solves social viewing, not mood discovery. |
 
 ### Now lane mix (70 / 20 / 10)
