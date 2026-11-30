@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StreamLine · Mood-Based Entry Point (A4a) prototype</title>
+<style>
+  [data-theme="light"] { --bg:#f6f6f4; --surface:#fff; --border:#c9c9c4; --text:#1a1a1a; --muted:#4a4a4a; --accent:#0b4fa8; --accent-fg:#fff; --chip:#e8e8e4; --warn-bg:#fff0c7; --warn-fg:#5c3d00; --ok:#0f6b3a; }
+  [data-theme="dark"]  { --bg:#121212; --surface:#1e1e1e; --border:#4a4a4a; --text:#f0f0f0; --muted:#c4c4c4; --accent:#8cc4ff; --accent-fg:#0a1a2e; --chip:#333; --warn-bg:#4a3600; --warn-fg:#ffe7a6; --ok:#6fdc9f; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  .top { display:flex; justify-content:space-between; align-items:center; padding:14px 24px; border-bottom:1px solid var(--border); background:var(--surface); }
+  .brand { font-weight:800; }
+  main { max-width:1100px; margin:0 auto; padding:24px; }
+  button { font:inherit; cursor:pointer; color:var(--text); }
+  button:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .ghost { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:6px 12px; }
+  .primary { background:var(--accent); color:var(--accent-fg); border:0; border-radius:8px; padding:8px 14px; font-weight:700; min-height:44px; }
+  h1 { font-size:1.7rem; margin:8px 0 4px; } h2 { font-size:1.2rem; margin:24px 0 8px; }
+  .muted { color:var(--muted); }
+  .moods { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; margin:20px 0; }
+  .mood { text-align:left; background:var(--surface); border:2px solid var(--border); border-radius:12px; padding:16px; min-height:44px; }
+  .mood strong { display:block; font-size:1.1rem; }
+  .mood span { color:var(--muted); font-size:.92rem; }
+  .linkbtn { background:none; border:0; color:var(--accent); text-decoration:underline; padding:4px 0; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .chip { background:var(--chip); border:1px solid var(--border); border-radius:999px; padding:4px 12px; min-height:36px; }
+  .chip[aria-pressed="true"] { background:var(--accent); color:var(--accent-fg); border-color:var(--accent); font-weight:700; }
+  .rail { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow:hidden; display:flex; flex-direction:column; }
+  .poster { height:90px; display:flex; align-items:flex-end; padding:8px; font-weight:800; color:#fff; text-shadow:0 1px 2px #000; }
+  .card .body { padding:10px; display:flex; flex-direction:column; gap:6px; flex:1; }
+  .tag { font-size:.8rem; background:var(--chip); border-radius:999px; padding:2px 8px; align-self:flex-start; }
+  .close { background:var(--warn-bg); color:var(--warn-fg); font-weight:700; }
+  .hint { background:var(--warn-bg); color:var(--warn-fg); border-radius:8px; padding:8px 12px; margin:12px 0; }
+  .card .primary { margin-top:auto; }
+  .playing { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:28px; max-width:560px; }
+  .ok { color:var(--ok); font-weight:800; }
+  .evals { font-size:.85rem; margin-top:28px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="top">
+  <span class="brand">StreamLine</span>
+  <button class="ghost" id="theme" type="button" aria-pressed="false">🌙 Dark mode</button>
+</div>
+<main id="app" aria-live="polite"></main>
+
+<script>
+// ---- Data: hard-coded catalog (no external APIs). Titles are fictional. ----
+const MOODS = {
+  Cozy:     { desc:"Warm, low-stakes, comforting", exclude:["horror","high-intensity"], near:"Funny" },
+  Tense:    { desc:"Edge-of-your-seat suspense", exclude:[], near:"Thrilling" },
+  Quiet:    { desc:"Slow, calm, reflective", exclude:["action","high-intensity"], near:"Moving" },
+  Funny:    { desc:"Light and laugh-out-loud", exclude:["horror"], near:"Cozy" },
+  Moving:   { desc:"Emotional, stays with you", exclude:["action","high-intensity"], near:"Quiet" },
+  Thrilling:{ desc:"Big, fast, adrenaline", exclude:[], near:"Tense" }
+};
+const T = (title, year, genre, tags, color) => ({ title, year, genre, tags, color });
+const CATALOG = [
+  T("Les Jours Lents",2019,"French drama",["quiet","moving"],"#3b5b7a"),
+  T("The Lighthouse Keeper's Daughter",2021,"Drama",["quiet","moving"],"#4a6b5a"),
+  T("Rain on Rue Cler",2017,"French drama",["quiet"],"#5a4a7a"),
+  T("Still Water",2022,"Drama",["quiet"],"#2f5f6f"),
+  T("A Year of Small Things",2020,"Drama",["quiet","cozy"],"#6b5a3b"),
+  T("Northern Orchard",2018,"Drama",["quiet"],"#3f6b3f"),
+  T("Letters from Lyon",2016,"French romance",["quiet","moving"],"#7a3b4a"),
+  T("The Tea Shop at Dusk",2023,"Slice of life",["quiet","cozy"],"#7a5a3b"),
+  T("Redline Rush 7",2024,"Action",["thrilling","action","high-intensity","quiet"],"#8a1c1c"), // mis-tagged "quiet": exclusion must win
+  T("Grandma's Recipe Box",2021,"Comedy",["cozy","funny"],"#8a5a2a"),
+  T("Snowed In at the Inn",2019,"Romcom",["cozy","funny"],"#4a5a8a"),
+  T("The Knitting Circle",2022,"Comedy",["cozy"],"#6a4a6a"),
+  T("Paws & Pastries",2020,"Family",["cozy","funny"],"#7a4a2a"),
+  T("Cabin Season",2018,"Drama",["cozy","quiet"],"#3b4a3b"),
+  T("Bookshop Mysteries",2021,"Cozy mystery",["cozy","tense"],"#5a3b3b"),
+  T("Sunday Gardeners",2023,"Docuseries",["cozy"],"#2f6b4a"),
+  T("Moonlit Bakery",2017,"Romance",["cozy","moving"],"#4a3b6b"),
+  T("The Hollow House",2022,"Horror",["tense","horror"],"#2a2a2a"),
+  T("Cold Signal",2020,"Thriller",["tense"],"#1f3f5f"),
+  T("The Witness Stand",2019,"Legal thriller",["tense"],"#3f3f5f"),
+  T("Undertow",2021,"Mystery",["tense"],"#1f4f5f"),
+  T("Night Shift",2018,"Thriller",["tense","high-intensity"],"#4f1f2f"),
+  T("The Last Clue",2023,"Mystery",["tense"],"#5f3f1f"),
+  T("Static",2017,"Sci-fi thriller",["tense","thrilling"],"#2f2f4f"),
+  T("Office Olympics",2022,"Comedy",["funny"],"#7a6a1a"),
+  T("Wedding Crashers Club",2019,"Comedy",["funny"],"#8a3b6b"),
+  T("Dad Jokes: The Movie",2021,"Comedy",["funny","cozy"],"#5a6b1a"),
+  T("Space Interns",2020,"Sci-fi comedy",["funny"],"#1a4a7a"),
+  T("The Roommate Situation",2018,"Sitcom",["funny"],"#6a2a4a"),
+  T("Goat Yoga",2023,"Comedy",["funny"],"#3a6a2a"),
+  T("The Long Goodbye Letter",2018,"Drama",["moving"],"#5a2f3f"),
+  T("Second Chances",2022,"Drama",["moving"],"#3f4f6f"),
+  T("Brothers of the Valley",2019,"Drama",["moving"],"#4f5f2f"),
+  T("Fire Line",2021,"War drama",["moving","action"],"#6f2f1f"),
+  T("Highway Heist",2023,"Action",["thrilling","action","high-intensity"],"#9a2a10"),
+  T("Skyfall Protocol",2020,"Action",["thrilling","action"],"#2a4a8a"),
+  T("Turbo Nights",2022,"Action",["thrilling","action","high-intensity"],"#7a1a3a"),
+  T("Summit",2019,"Adventure",["thrilling"],"#2a6a6a"),
+  T("Zero Gravity",2021,"Sci-fi",["thrilling","high-intensity"],"#3a2a7a"),
+  T("The Getaway Driver",2018,"Crime",["thrilling","tense"],"#5a1a1a")
+];
+const SPOTLIGHT = ["Les Jours Lents","Cold Signal","Grandma's Recipe Box","Summit","Second Chances","Static"];
+const MIN = 8;
+
+// ---- State (in-memory only, useState-style) ----
+const state = { screen:"picker", mood:null, changes:0, playing:null, openedAt:performance.now(), scrollY:0 };
+const setState = patch => { Object.assign(state, patch); render(); };
+
+// ---- Filtering with exclusion guard + nearest-mood fill ----
+const clean = (t, mood) => !MOODS[mood].exclude.some(x => t.tags.includes(x));
+function railFor(mood) {
+  const key = mood.toLowerCase();
+  const exact = CATALOG.filter(t => t.tags.includes(key) && clean(t, mood)).map(t => ({...t, close:false}));
+  if (exact.length >= MIN) return exact;
+  const near = MOODS[mood].near, nk = near.toLowerCase();
+  const fill = CATALOG.filter(t => t.tags.includes(nk) && !t.tags.includes(key) && clean(t, mood))
+                      .slice(0, MIN - exact.length).map(t => ({...t, close:true}));
+  return exact.concat(fill);
+}
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const app = document.getElementById("app");
+
+function card(t, mood) {
+  const tag = mood ? (t.close ? `<span class="tag close">Close match · ${esc(MOODS[mood].near)}</span>` : `<span class="tag">${esc(mood)} · ${esc(t.genre)}</span>`)
+                   : `<span class="tag">${esc(t.genre)}</span>`;
+  return `<article class="card"><div class="poster" style="background:${t.color}">${esc(t.title)}</div>
+    <div class="body"><strong>${esc(t.title)}</strong><span class="muted">${t.year}</span>${tag}
+    <button class="primary" type="button" data-play="${esc(t.title)}" aria-label="Play ${esc(t.title)}">▶ Play</button></div></article>`;
+}
+function spotlight() {
+  return `<h2>Spotlight</h2><p class="muted">Editor's picks, same as today.</p>
+    <div class="rail">${SPOTLIGHT.map(n => card(CATALOG.find(t => t.title === n))).join("")}</div>`;
+}
+
+function render() {
+  if (state.screen === "picker") {
+    app.innerHTML = `<h1>What are you in the mood for tonight?</h1>
+      <p class="muted">Pick one. We'll only show titles that fit.</p>
+      <div class="moods">${Object.entries(MOODS).map(([m,v]) =>
+        `<button class="mood" type="button" data-mood="${m}"><strong>${m}</strong><span>${v.desc}</span></button>`).join("")}</div>
+      <button class="linkbtn" type="button" data-skip>Skip, show me everything</button>`;
+  } else if (state.screen === "rail") {
+    const m = state.mood, list = railFor(m);
+    app.innerHTML = `<div class="chips"><strong>Your mood:</strong>
+        ${Object.keys(MOODS).map(k => `<button class="chip" type="button" data-mood="${k}" aria-pressed="${k===m}">${k}</button>`).join("")}
+        <span class="muted">(Change mood)</span></div>
+      ${state.changes >= 3 ? `<div class="hint" role="status">Not quite? Try <button class="linkbtn" style="color:inherit" type="button" data-mood="${MOODS[m].near}">${MOODS[m].near}</button></div>` : ""}
+      <h2>${m} picks for you <span class="muted">(${list.length})</span></h2>
+      <div class="rail">${list.map(t => card(t, m)).join("")}</div>
+      ${spotlight()}`;
+  } else if (state.screen === "home") {
+    app.innerHTML = `<button class="ghost" type="button" data-back-picker>← Pick a mood</button>
+      ${spotlight()}<h2>New &amp; popular</h2>
+      <div class="rail">${CATALOG.slice(-8).map(t => card(t)).join("")}</div>`;
+  } else {
+    const p = state.playing, secs = Math.max(1, Math.round(p.elapsed / 1000));
+    app.innerHTML = `<div class="playing"><p class="ok">● Playing now</p>
+      <h1>${esc(p.title)}</h1>
+      <p>${p.mood ? `Found through your <strong>${esc(p.mood)}</strong> mood.` : "Played from the default home screen."}</p>
+      <p class="muted">App open to play: <strong>${secs}s</strong> (goal: under 60s, vs. the 20-minute walk-out in UXR-01).</p>
+      <button class="primary" type="button" data-back>${p.mood ? "Back to my mood rail" : "Back to home"}</button></div>`;
+  }
+}
+
+app.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.mood) {
+    const changing = state.screen === "rail" && b.dataset.mood !== state.mood;
+    setState({ screen:"rail", mood:b.dataset.mood, changes: state.screen === "rail" ? state.changes + (changing ? 1 : 0) : 0 });
+  } else if ("skip" in b.dataset) setState({ screen:"home", mood:null });
+  else if ("backPicker" in b.dataset) setState({ screen:"picker" });
+  else if (b.dataset.play) {
+    const y = window.scrollY;
+    setState({ screen:"playing", scrollY:y, playing:{ title:b.dataset.play, mood:state.mood, elapsed:performance.now() - state.openedAt } });
+    window.scrollTo(0,0);
+  } else if ("back" in b.dataset) {
+    setState({ screen: state.mood ? "rail" : "home", changes:0 });
+    window.scrollTo(0, state.scrollY);
+  }
+});
+
+const toggle = document.getElementById("theme");
+function setTheme(t) { document.documentElement.dataset.theme = t; toggle.textContent = t === "dark" ? "☀️ Light mode" : "🌙 Dark mode"; toggle.setAttribute("aria-pressed", String(t === "dark")); }
+setTheme(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+toggle.addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+
+render();
+</script>
+</body>
+</html>
